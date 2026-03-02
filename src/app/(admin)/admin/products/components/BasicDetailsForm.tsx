@@ -17,9 +17,10 @@ import { CourseDetailsForm } from "./CourseDetailsForm";
 
 interface BasicDetailsFormProps {
   form: UseFormReturn<ProductFormValues>;
+  isEditing?: boolean;
 }
 
-export function BasicDetailsForm({ form }: BasicDetailsFormProps) {
+export function BasicDetailsForm({ form, isEditing = true }: BasicDetailsFormProps) {
   const { register, control, watch, setValue, formState: { errors } } = form;
   const typeValue = watch("type");
 
@@ -50,6 +51,19 @@ export function BasicDetailsForm({ form }: BasicDetailsFormProps) {
             {errors.name && (
               <p className="text-sm text-red-500">{errors.name.message}</p>
             )}
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="slug">Slug (Auto-generado)</Label>
+            <Input 
+              id="slug" 
+              readOnly={isEditing}
+              className="bg-gray-100 text-gray-500 dark:bg-zinc-800"
+              {...register("slug")} 
+            />
+            <p className="text-xs text-gray-500">
+              Versión amigable para URL del nombre. Se genera automáticamente.
+            </p>
           </div>
 
           <div className="space-y-2">
@@ -164,7 +178,7 @@ export function BasicDetailsForm({ form }: BasicDetailsFormProps) {
                 <Select 
                   onValueChange={(value) => handleTypeChange(value as "COURSE" | "DIGITAL" | "PHYSICAL")} 
                   defaultValue={field.value} 
-                  disabled
+                  disabled={isEditing}
                 >
                   <SelectTrigger id="type">
                     <SelectValue placeholder="Tipo" />

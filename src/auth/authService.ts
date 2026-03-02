@@ -38,7 +38,19 @@ const formatAuthError = (error: unknown) => {
       return 'Error de red al contactar Firebase.'
     }
     if (code === 'auth/invalid-credential') {
-      return 'Credenciales inválidas de Google.'
+      return 'Credenciales inválidas. Verifica tu correo y contraseña.'
+    }
+    if (code === 'auth/email-already-in-use') {
+      return 'El correo electrónico ya está en uso.'
+    }
+    if (code === 'auth/weak-password') {
+      return 'La contraseña es demasiado débil.'
+    }
+    if (code === 'auth/user-not-found') {
+      return 'No existe una cuenta con este correo electrónico.'
+    }
+    if (code === 'auth/wrong-password') {
+      return 'Contraseña incorrecta.'
     }
     return `Error de autenticación: ${code}`
   }

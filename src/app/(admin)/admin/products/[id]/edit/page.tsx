@@ -2,40 +2,28 @@
 
 import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
-import { useForm, Controller, Resolver } from "react-hook-form";
+import { useForm, Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
 import { Loader2, ArrowLeft, Save } from "lucide-react";
 import { Button } from "@/shared/ui/button";
-import { Input } from "@/shared/ui/input";
-import { Textarea } from "@/shared/ui/textarea";
-import { Label } from "@/shared/ui/label";
-import { Checkbox } from "@/shared/ui/checkbox";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/shared/ui/select";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/shared/ui/card";
 import { toast } from "sonner";
-import { productService, Product } from "@/services/productService";
-import { categoryService, Category } from "@/services/categoryService";
+import { productAdminService, AdminProduct } from "@/services/productService";
+import { categoryAdminService, AdminCategory } from "@/services/categoryService";
 import Link from "next/link";
 
+import { slugify } from "@/lib/utils";
 import { productSchema, ProductFormValues } from "../../product.schema";
 import { BasicDetailsForm } from "../../components/BasicDetailsForm";
 import { CategorySelector } from "../../components/CategorySelector";
 
 export default function EditProductPage() {
   const router = useRouter();
-  const params = useParams<{ slug: string }>();
-  const slug = params?.slug;
+  const params = useParams<{ id: string }>();
+  const id = params?.id;
   const [isLoading, setIsLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [product, setProduct] = useState<Product | null>(null);
+  const [categories, setCategories] = useState<AdminCategory[]>([]);
+  const [product, setProduct] = useState<AdminProduct | null>(null);
 
   const form = useForm<ProductFormValues>({
     resolver: zodResolver(productSchema) as unknown as Resolver<ProductFormValues>,
@@ -53,23 +41,28 @@ export default function EditProductPage() {
     },
   });
 
-  const {
-    handleSubmit,
-    reset,
-  } = form;
+  const { handleSubmit, reset, setValue, watch } = form;
+  const nameValue = watch("name");
+
+  useEffect(() => {
+    if (nameValue) {
+      setValue("slug", slugify(nameValue));
+    }
+  }, [nameValue, setValue]);
 
   useEffect(() => {
     const load = async () => {
       try {
         const [cats, prod] = await Promise.all([
-          categoryService.getCategories(),
-          slug ? productService.getAdminProductBySlug(slug) : Promise.resolve(null),
+          categoryAdminService.getCategories(),
+          id ? productAdminService.getProductById(id) : Promise.resolve(null),
         ]);
         setCategories(cats);
         if (prod) {
           setProduct(prod);
           reset({
             name: prod.name,
+            slug: prod.slug,
             description: prod.description || "",
             price: prod.price,
             currency: prod.currency as "USD" | "PEN",
@@ -77,17 +70,25 @@ export default function EditProductPage() {
             type: prod.type as "COURSE" | "DIGITAL" | "PHYSICAL",
             status: prod.status as "DRAFT" | "PUBLISHED" | "ARCHIVED",
             imageUrl: prod.imageUrl || "",
-            categoryIds: (prod.categories || []).map(c => c.id),
-            courseDetails: prod.type === "COURSE" && prod.courseDetails ? {
-              level: (prod.courseDetails.level || "BASIC") as "BASIC" | "INTERMEDIATE" | "ADVANCED",
-              languageCode: prod.courseDetails.languageCode || "",
-              totalLessons: prod.courseDetails.totalLessons ?? null,
-              totalDurationMinutes: prod.courseDetails.totalDurationMinutes ?? null,
-              requirements: prod.courseDetails.requirements || "",
-              whatYouWillLearn: prod.courseDetails.whatYouWillLearn || "",
-              targetAudience: prod.courseDetails.targetAudience || "",
-              previewVideoAssetId: prod.courseDetails.previewVideoAssetId || "",
-            } : undefined,
+            categoryIds: (prod.categories || []).map((c) => c.id),
+            courseDetails:
+              prod.type === "COURSE" && prod.courseDetails
+                ? {
+                  level: (prod.courseDetails.level || "BASIC") as
+                    | "BASIC"
+                    | "INTERMEDIATE"
+                    | "ADVANCED",
+                  languageCode: prod.courseDetails.languageCode || "",
+                  totalLessons: prod.courseDetails.totalLessons ?? null,
+                  totalDurationMinutes:
+                    prod.courseDetails.totalDurationMinutes ?? null,
+                  requirements: prod.courseDetails.requirements || "",
+                  whatYouWillLearn: prod.courseDetails.whatYouWillLearn || "",
+                  targetAudience: prod.courseDetails.targetAudience || "",
+                  previewVideoAssetId:
+                    prod.courseDetails.previewVideoAssetId || "",
+                }
+                : undefined,
           });
         }
       } catch (e) {
@@ -98,14 +99,15 @@ export default function EditProductPage() {
       }
     };
     load();
-  }, [slug, reset]);
+  }, [id, reset, router]);
 
   const onSubmit = async (values: ProductFormValues) => {
     if (!product) return;
     setSaving(true);
     try {
-      const payload: any = {
+      const payload: Parameters<typeof productAdminService.updateProduct>[1] = {
         name: values.name,
+        slug: values.slug,
         description: values.description || undefined,
         price: values.price,
         currency: values.currency,
@@ -127,7 +129,7 @@ export default function EditProductPage() {
           previewVideoAssetId: values.courseDetails.previewVideoAssetId || null,
         };
       }
-      await productService.updateProduct(product.id, payload);
+      await productAdminService.updateProduct(product.id, payload);
       toast.success("Product updated");
       router.push("/admin/products");
     } catch (error) {
@@ -163,8 +165,12 @@ export default function EditProductPage() {
           </Button>
         </Link>
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">Editar Producto</h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400">Actualiza la información del producto.</p>
+          <h1 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
+            Editar Producto
+          </h1>
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            Actualiza la información del producto.
+          </p>
         </div>
       </div>
 

@@ -17,7 +17,7 @@ import {
 } from "@/shared/ui/select";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/shared/ui/card";
 import { toast } from "sonner";
-import { categoryService, Category } from "@/services/categoryService";
+import { categoryAdminService, AdminCategory } from "@/services/categoryService";
 import Link from "next/link";
 
 type FormValues = {
@@ -32,7 +32,7 @@ export default function EditCategoryPage() {
   const id = params?.id;
   const [isLoading, setIsLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [categories, setCategories] = useState<Category[]>([]);
+  const [categories, setCategories] = useState<AdminCategory[]>([]);
 
   const { register, handleSubmit, setValue, control } = useForm<FormValues>({
     defaultValues: {
@@ -46,8 +46,8 @@ export default function EditCategoryPage() {
     const load = async () => {
       try {
         const [cats, cat] = await Promise.all([
-          categoryService.getCategories(),
-          id ? categoryService.getCategoryById(id) : Promise.resolve(null),
+          categoryAdminService.getCategories(),
+          id ? categoryAdminService.getCategoryById(id) : Promise.resolve(null),
         ]);
         setCategories(cats);
         if (cat) {
@@ -69,7 +69,7 @@ export default function EditCategoryPage() {
     if (!id) return;
     setSaving(true);
     try {
-      await categoryService.updateCategory(id, {
+      await categoryAdminService.updateCategory(id, {
         name: values.name,
         description: values.description || undefined,
         parentId: values.parentId ?? null,
@@ -128,12 +128,15 @@ export default function EditCategoryPage() {
               control={control}
               name="parentId"
               render={({ field }) => (
-                <Select onValueChange={field.onChange} defaultValue={field.value || undefined}>
+                <Select 
+                  onValueChange={(val) => field.onChange(val === "none" ? null : val)} 
+                  value={field.value || "none"}
+                >
                   <SelectTrigger id="parentId">
                     <SelectValue placeholder="None" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">None</SelectItem>
+                    <SelectItem value="none">None</SelectItem>
                     {categories.map((c) => (
                       <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
                     ))}

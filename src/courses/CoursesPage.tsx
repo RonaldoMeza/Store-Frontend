@@ -1,11 +1,11 @@
-import { Product } from "@/services/productService";
+import { PublicProduct } from "@/services/productService";
 import { CourseCard } from "./CourseCard";
 
 interface CoursesPageProps {
-  products?: Product[];
+  products?: PublicProduct[];
 }
 
-const EMPTY_PRODUCTS: Product[] = [];
+const EMPTY_PRODUCTS: PublicProduct[] = [];
 
 export function CoursesPage({ products = EMPTY_PRODUCTS }: CoursesPageProps) {
   return (
@@ -17,7 +17,7 @@ export function CoursesPage({ products = EMPTY_PRODUCTS }: CoursesPageProps) {
         <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {products.map((product) => (
             <CourseCard
-              key={product.id}
+              key={product.slug}
               title={product.name}
               price={product.price}
               instructor="DNK Team"

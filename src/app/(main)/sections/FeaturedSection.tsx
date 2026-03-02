@@ -11,6 +11,7 @@ export function FeaturedSection() {
                   src="https://coreva-normal.trae.ai/api/ide/v1/text_to_image?prompt=fashion%20model%20holding%20a%20bag%20stylish%20blue%20sky%20background&image_size=portrait_4_3"
                   alt="Featured Bag"
                   fill
+                  sizes="(max-width: 768px) 100vw, 50vw"
                   className="object-cover"
                />
                <div className="absolute bottom-8 left-8">
@@ -32,6 +33,7 @@ export function FeaturedSection() {
                         src="https://coreva-normal.trae.ai/api/ide/v1/text_to_image?prompt=orange%20sunglasses%20summer%20vibes&image_size=square"
                         alt="Product"
                         fill
+                        sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, 25vw"
                         className="object-cover"
                      />
                      <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between rounded-full bg-white/90 p-2 pl-4 backdrop-blur-md">
@@ -46,6 +48,7 @@ export function FeaturedSection() {
                         src="https://coreva-normal.trae.ai/api/ide/v1/text_to_image?prompt=blue%20hat%20fashion%20accessory&image_size=square"
                         alt="Product"
                         fill
+                        sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, 25vw"
                         className="object-cover"
                      />
                      <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between rounded-full bg-white/90 p-2 pl-4 backdrop-blur-md">

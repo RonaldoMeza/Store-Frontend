@@ -35,7 +35,7 @@ export function RegisterForm() {
       router.push("/");
     } catch (error) {
       console.error(error);
-      const message = error instanceof Error ? error.message : "Failed to register. Please try again.";
+      const message = authService.formatAuthError(error);
       setError("root", {
         message
       });

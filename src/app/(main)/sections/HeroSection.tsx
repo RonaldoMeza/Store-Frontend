@@ -30,6 +30,7 @@ export function HeroSection() {
             src="https://coreva-normal.trae.ai/api/ide/v1/text_to_image?prompt=fashion%20model%20woman%20wearing%20sustainable%20clothing%20nature%20background%20clean%20minimalist&image_size=landscape_4_3"
             alt="Hero Fashion"
             fill
+            sizes="(max-width: 768px) 100vw, 50vw"
             className="object-cover rounded-3xl"
             priority
           />

@@ -2,6 +2,7 @@ import * as z from "zod";
 
 export const productSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
+  slug: z.string().optional(),
   description: z.string().optional(),
   price: z.coerce.number().min(0, "Price must be positive"),
   currency: z.enum(["USD", "PEN"]),

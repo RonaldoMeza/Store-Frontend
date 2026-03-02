@@ -6,7 +6,6 @@ import Link from "next/link";
 import { Button } from "@/shared/ui/button";
 import { 
   FolderPlus, 
-  Loader2, 
   Pencil, 
   Folder, 
   Hash, 
@@ -21,12 +20,14 @@ import {
   TableHeader,
   TableRow,
 } from "@/shared/ui/table";
-import { categoryService, Category } from "@/services/categoryService";
+import { categoryAdminService, AdminCategory } from "@/services/categoryService";
 import { toast } from "sonner";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/tooltip";
 
+import { Skeleton } from "@/shared/ui/skeleton";
+
 export default function CategoriesPage() {
-  const [categories, setCategories] = useState<Category[]>([]);
+  const [categories, setCategories] = useState<AdminCategory[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const router = useRouter();
 
@@ -36,7 +37,7 @@ export default function CategoriesPage() {
 
   const fetchCategories = async () => {
     try {
-      const data = await categoryService.getCategories();
+      const data = await categoryAdminService.getCategories();
       setCategories(data);
     } catch (error) {
       console.error("Failed to load categories", error);
@@ -64,8 +65,42 @@ export default function CategoriesPage() {
       </div>
 
       {isLoading ? (
-        <div className="flex items-center justify-center h-64">
-          <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+        <div className="rounded-md border bg-white dark:bg-zinc-950 shadow-sm">
+          <div className="p-4 space-y-4">
+            <div className="flex items-center space-x-4 border-b pb-4 mb-4">
+              <Skeleton className="h-4 w-[220px]" />
+              <Skeleton className="h-4 w-[200px]" />
+              <Skeleton className="h-4 flex-1" />
+              <Skeleton className="h-4 w-[100px]" />
+            </div>
+            {Array.from({ length: 5 }).map((_, i) => (
+              <div key={i} className="flex items-center justify-between py-2">
+                <div className="flex items-center gap-4 w-[250px]">
+                  <Skeleton className="h-5 w-5 rounded-md" /> {/* Icon */}
+                  <div className="space-y-2 flex-1">
+                    <Skeleton className="h-4 w-3/4" />
+                    {/* Badge placeholder */}
+                    <Skeleton className="h-3 w-1/2 rounded-full" />
+                  </div>
+                </div>
+                
+                {/* Slug */}
+                <Skeleton className="h-4 w-[150px] mx-4" />
+                
+                {/* Description */}
+                <div className="flex-1 mx-4 space-y-2">
+                  <Skeleton className="h-3 w-full" />
+                  <Skeleton className="h-3 w-3/4" />
+                </div>
+                
+                {/* Actions */}
+                <div className="flex gap-2 w-[100px] justify-end">
+                  <Skeleton className="h-8 w-8 rounded-md" />
+                  <Skeleton className="h-8 w-8 rounded-md" />
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       ) : categories.length === 0 ? (
         <div className="flex items-center justify-center h-[60vh] rounded-lg border border-dashed border-gray-300 dark:border-zinc-700 bg-gray-50 dark:bg-zinc-900/50">

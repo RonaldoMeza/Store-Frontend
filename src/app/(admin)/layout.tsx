@@ -11,6 +11,8 @@ import { useAuthStore } from "@/auth/authStore";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { authService } from "@/auth/authService";
+import { onAuthStateChanged } from "firebase/auth";
+import { auth } from "@/lib/firebase";
 
 function SidebarContent() {
   const router = useRouter();
@@ -117,26 +119,37 @@ export default function AdminLayout({
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Check auth status
-    const checkAuth = () => {
-      if (!isAuthenticated) {
-        router.push("/");
+    setIsLoading(true);
+    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      if (!firebaseUser) {
+        setIsAuthorized(false);
+        setIsLoading(false);
+        router.push("/admin/login");
         return;
       }
-
-      if (user?.role !== "ADMIN") {
-        router.push("/"); // Redirect non-admins to home
-        return;
+      try {
+        if (!isAuthenticated || user?.email !== firebaseUser.email) {
+          await authService.syncWithBackend(firebaseUser);
+        }
+        const currentUser = useAuthStore.getState().user;
+        if (currentUser?.role !== "ADMIN") {
+          await authService.logout();
+          setIsAuthorized(false);
+          setIsLoading(false);
+          router.push("/admin/login");
+          return;
+        }
+        setIsAuthorized(true);
+      } catch {
+        setIsAuthorized(false);
+        router.push("/admin/login");
+      } finally {
+        setIsLoading(false);
       }
+    });
 
-      setIsAuthorized(true);
-      setIsLoading(false);
-    };
-
-    // Small delay to ensure store hydration
-    const timer = setTimeout(checkAuth, 100);
-    return () => clearTimeout(timer);
-  }, [isAuthenticated, user, router]);
+    return () => unsubscribe();
+  }, [isAuthenticated, router, user?.email]);
 
   if (isLoading || !isAuthorized) {
     return (

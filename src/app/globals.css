@@ -45,7 +45,7 @@
 
     /* Custom Colors (User Requested) */
     /* Store Colors */
-    --store-primary: 240.97, 100%, 68.98%; /* #615fff indigo-500 */
+    --store-primary: 38 92% 50%; /* 240.97, 100%, 68.98% #615fff indigo-500 */
     --store-secondary: 0 0% 96.1%; /* #f1f5f9 (Light Gray) */
     --store-tertiary: 0 0% 0%; /* #000(Black) */
     --store-success: 142 76% 36%; /* #16a34a (Green) */
@@ -129,6 +129,66 @@
     mask-image: linear-gradient(to bottom, black 50%, transparent 100%);
     -webkit-mask-image: linear-gradient(to bottom, black 50%, transparent 100%);
   }
+
+  /* Custom Scrollbar Utility */
+  .custom-scrollbar::-webkit-scrollbar {
+    width: var(--sb-size);
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: var(--sb-track-color);
+    border-radius: 4px;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: var(--sb-thumb-color);
+    border-radius: 10px;
+    border: 3px solid var(--sb-track-color);
+  }
+
+  /* Firefox support */
+  .custom-scrollbar {
+    scrollbar-color: var(--sb-thumb-color) var(--sb-track-color);
+  }
+
+  /* Skeleton Animation */
+  .skeleton-shimmer {
+    background: #f6f7f8;
+    background-image: linear-gradient(
+      to right,
+      #f6f7f8 0%,
+      #edeef1 20%,
+      #f6f7f8 40%,
+      #f6f7f8 100%
+    );
+    background-repeat: no-repeat;
+    background-size: 800px 100%; 
+    animation-duration: 1s;
+    animation-fill-mode: forwards; 
+    animation-iteration-count: infinite;
+    animation-name: shimmer;
+    animation-timing-function: linear;
+  }
+
+  .dark .skeleton-shimmer {
+    background: #27272a;
+    background-image: linear-gradient(
+      to right,
+      #27272a 0%,
+      #3f3f46 20%,
+      #27272a 40%,
+      #27272a 100%
+    );
+  }
+
+  @keyframes shimmer {
+    0% {
+      background-position: -468px 0;
+    }
+    100% {
+      background-position: 468px 0;
+    }
+  }
 }
 
 /* Custom Badge Styles - Global Overrides */
@@ -168,9 +228,9 @@
 }
 
 body {
-  --sb-track-color: #000000;
-  --sb-thumb-color: #615fff;
-  --sb-size: 12px;
+  --sb-track-color: hsl(var(--secondary));
+  --sb-thumb-color: hsl(var(--store-primary));
+  --sb-size: 14px;
 }
 
 body::-webkit-scrollbar {
@@ -179,13 +239,13 @@ body::-webkit-scrollbar {
 
 body::-webkit-scrollbar-track {
   background: var(--sb-track-color);
-  border-radius: 1px;
+  border-radius: 4px;
 }
 
 body::-webkit-scrollbar-thumb {
   background: var(--sb-thumb-color);
-  border-radius: 8px;
-  border: 2px solid #000000;
+  border-radius: 10px;
+  border: 3px solid var(--sb-track-color);
 }
 
 @supports not selector(::-webkit-scrollbar) {

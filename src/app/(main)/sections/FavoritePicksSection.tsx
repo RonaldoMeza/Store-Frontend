@@ -1,12 +1,12 @@
 import { Button } from "@/shared/ui/button";
 import { CourseCard } from "@/courses/CourseCard";
-import { Product } from "@/services/productService";
+import { PublicProduct } from "@/services/productService";
 
 interface FavoritePicksSectionProps {
-   products?: Product[];
+   products?: PublicProduct[];
 }
 
-const EMPTY_PRODUCTS: Product[] = [];
+const EMPTY_PRODUCTS: PublicProduct[] = [];
 
 export function FavoritePicksSection({ products = EMPTY_PRODUCTS }: FavoritePicksSectionProps) {
    // If no products are passed, we could either show nothing or show a placeholder.
@@ -36,7 +36,7 @@ export function FavoritePicksSection({ products = EMPTY_PRODUCTS }: FavoritePick
             {displayProducts.length > 0 ? (
                displayProducts.map((product) => (
                   <CourseCard
-                     key={product.id}
+                     key={product.slug}
                      title={product.name}
                      price={product.price}
                      instructor="Diego Meza Pastrana"

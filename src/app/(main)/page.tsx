@@ -3,9 +3,9 @@ import { CategoriesSection } from "./sections/CategoriesSection";
 import { StatsSection } from "./sections/StatsSection";
 import { FeaturedSection } from "./sections/FeaturedSection";
 import { FavoritePicksSection } from "./sections/FavoritePicksSection";
-import { Product } from "@/services/productService";
+import { PublicProduct } from "@/services/productService";
 
-async function getProducts(): Promise<Product[]> {
+async function getProducts(): Promise<PublicProduct[]> {
   try {
     const rawBaseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8085";
     const baseUrl = rawBaseUrl.replace(/\/api\/?$/, "").replace(/\/+$/, "");
@@ -18,8 +18,8 @@ async function getProducts(): Promise<Product[]> {
       console.error("Failed to fetch products:", res.statusText);
       return [];
     }
-    const data: Product[] = await res.json();
-    return data.filter((product) => product.status === "PUBLISHED");
+    const data: PublicProduct[] = await res.json();
+    return data;
   } catch (error) {
     console.error("Error fetching products:", error);
     return [];

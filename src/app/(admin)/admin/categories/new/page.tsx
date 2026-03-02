@@ -19,7 +19,7 @@ import {
 } from "@/shared/ui/select";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/shared/ui/card";
 import { toast } from "sonner";
-import { categoryService, Category } from "@/services/categoryService";
+import { categoryAdminService, AdminCategory } from "@/services/categoryService";
 import Link from "next/link";
 import { slugify } from "@/lib/utils";
 
@@ -54,7 +54,7 @@ function SlugInput({ control }: { control: Control<FormValues> }) {
 export default function NewCategoryPage() {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
-  const [categories, setCategories] = useState<Category[]>([]);
+  const [categories, setCategories] = useState<AdminCategory[]>([]);
 
   const {
     register,
@@ -73,7 +73,7 @@ export default function NewCategoryPage() {
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const data = await categoryService.getCategories();
+        const data = await categoryAdminService.getCategories();
         setCategories(data);
       } catch (error) {
         console.error("Failed to load categories", error);
@@ -91,7 +91,7 @@ export default function NewCategoryPage() {
         parentId: values.parentId === "none" ? null : values.parentId,
       };
       
-      await categoryService.createCategory(payload);
+      await categoryAdminService.createCategory(payload);
       toast.success("Category created successfully");
       router.push("/admin/categories");
     } catch (error) {

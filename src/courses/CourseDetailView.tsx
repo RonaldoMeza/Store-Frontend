@@ -6,10 +6,10 @@ import Link from "next/link";
 import { Star, ChevronRight } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { Separator } from "@/shared/ui/separator";
-import { Product } from "@/services/productService";
+import { PublicProduct } from "@/services/productService";
 
 interface CourseDetailViewProps {
-  product: Product;
+  product: PublicProduct;
 }
 
 export function CourseDetailView({ product }: CourseDetailViewProps) {

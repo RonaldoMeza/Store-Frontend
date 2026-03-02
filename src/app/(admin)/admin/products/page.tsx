@@ -7,7 +7,6 @@ import Image from "next/image";
 import { Button } from "@/shared/ui/button";
 import { 
   Plus, 
-  Loader2, 
   Eye, 
   Package, 
   Image as ImageIcon, 
@@ -27,7 +26,7 @@ import {
   TableRow,
 } from "@/shared/ui/table";
 import { Badge } from "@/shared/ui/badge";
-import { productService, Product } from "@/services/productService";
+import { productAdminService, AdminProduct } from "@/services/productService";
 import { ProductDetailsDialog } from "./components/ProductDetailsDialog";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/tooltip";
 import { 
@@ -38,17 +37,19 @@ import {
   typeLabelMap
 } from "@/services/product.constants";
 
+import { Skeleton } from "@/shared/ui/skeleton";
+
 export default function ProductsPage() {
-  const [products, setProducts] = useState<Product[]>([]);
+  const [products, setProducts] = useState<AdminProduct[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [selectedProduct, setSelectedProduct] = useState<AdminProduct | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const data = await productService.getProducts();
+        const data = await productAdminService.getProducts();
         setProducts(data);
       } catch (error) {
         console.error("Failed to load products", error);
@@ -68,18 +69,10 @@ export default function ProductsPage() {
   };
   const currencyLabel = (c: string) => (c === 'USD' ? 'Dólares' : c === 'PEN' ? 'Soles' : c);
 
-  const handleViewDetails = (product: Product) => {
+  const handleViewDetails = (product: AdminProduct) => {
     setSelectedProduct(product);
     setIsDialogOpen(true);
   };
-
-  if (isLoading) {
-    return (
-      <div className="flex h-full items-center justify-center p-8">
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-      </div>
-    );
-  }
 
   return (
     <div className="space-y-6">
@@ -97,15 +90,59 @@ export default function ProductsPage() {
           </Button>
         </Link>
       </div>
-      
-      {products.length === 0 ? (
+
+      {isLoading ? (
+        <div className="rounded-md border bg-white dark:bg-zinc-950 shadow-sm">
+          <div className="p-4 space-y-4">
+            <div className="flex justify-between items-center space-x-4 border-b pb-4 mb-4">
+              <Skeleton className="h-4 w-[210px]" />
+              <Skeleton className="h-4 w-[100px]" />
+              <Skeleton className="h-4 w-[100px]" />
+              <Skeleton className="h-4 w-[100px]" />
+              <Skeleton className="h-4 w-[100px]" />
+              <Skeleton className="h-4 w-[100px]" />
+
+            </div>
+            {Array.from({ length: 5 }).map((_, i) => (
+              <div key={i} className="flex justify-between items-center py-2">
+                <div className="flex items-center gap-4 py-2 w-[210px]">
+                   {/* Name and slug */}
+                  <div className="space-y-2 flex-1 max-w-[210px]">
+                    <Skeleton className="h-4 w-full" />
+                    <Skeleton className="h-3 w-[150px]" />
+                  </div>
+                </div>
+                
+                {/* Image */}
+                <Skeleton className="h-12 w-12 rounded-lg shrink-0" />
+
+                {/* Type */}
+                <Skeleton className="h-6 w-16 rounded-full mx-2" />
+                
+                {/* Status */}
+                <Skeleton className="h-6 w-20 rounded-full mx-2" />
+                
+               
+                
+                
+
+                {/* Stock */}
+                <Skeleton className="h-4 w-12 mx-2" />
+                
+                {/* Actions */}
+                <div className="flex gap-2">
+                  <Skeleton className="h-8 w-8 rounded-md" />
+                  <Skeleton className="h-8 w-8 rounded-md" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : products.length === 0 ? (
         <div className="flex items-center justify-center h-[60vh] rounded-lg border border-dashed border-gray-300 dark:border-zinc-700 bg-gray-50 dark:bg-zinc-900/50">
           <div className="text-center">
             <h3 className="mt-2 text-sm font-semibold text-gray-900 dark:text-white">No hay productos</h3>
-            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">Crea tu primer producto para empezar.</p>
-            <Link href="/admin/products/new" className="mt-4 inline-block">
-              <Button>Crear Producto</Button>
-            </Link>
+            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">Agrega productos para comenzar a vender.</p>
           </div>
         </div>
       ) : (
@@ -235,7 +272,7 @@ export default function ProductsPage() {
                             variant="ghost" 
                             size="icon"
                             className="h-8 w-8 text-orange-500 transition-all ease-in-out active:scale-90 hover:text-orange-600 hover:bg-orange-100 dark:hover:bg-orange-900/20"
-                            onClick={() => router.push(`/admin/products/${product.slug}/edit`)}
+                            onClick={() => router.push(`/admin/products/${product.id}/edit`)}
                           >
                             <Pencil className="h-4 w-4" />
                             <span className="sr-only">Editar</span>

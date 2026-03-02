@@ -23,6 +23,7 @@ export function CategoriesSection() {
                 src="https://coreva-normal.trae.ai/api/ide/v1/text_to_image?prompt=pink%20dress%20fashion%20item%20isolated&image_size=square"
                 alt="Pink Fashion"
                 fill
+                sizes="192px"
                 className="object-contain"
               />
            </div>
@@ -45,6 +46,7 @@ export function CategoriesSection() {
                 src="https://coreva-normal.trae.ai/api/ide/v1/text_to_image?prompt=yellow%20autumn%20jacket%20fashion&image_size=square"
                 alt="Autumn"
                 fill
+                sizes="192px"
                 className="object-contain"
               />
            </div>
@@ -67,6 +69,7 @@ export function CategoriesSection() {
                 src="https://coreva-normal.trae.ai/api/ide/v1/text_to_image?prompt=purple%20sneakers%20shoes&image_size=square"
                 alt="Purple"
                 fill
+                sizes="192px"
                 className="object-contain"
               />
            </div>

@@ -1,25 +1,16 @@
 "use client";
 
 import { UseFormReturn, Controller } from "react-hook-form";
-import { Input } from "@/shared/ui/input";
-import { Textarea } from "@/shared/ui/textarea";
 import { Label } from "@/shared/ui/label";
 import { Checkbox } from "@/shared/ui/checkbox";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/shared/ui/select";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/shared/ui/card";
-import { Category } from "@/services/categoryService";
+import { AdminCategory } from "@/services/categoryService";
 import Link from "next/link";
 import { ProductFormValues } from "../product.schema";
 
 interface CategorySelectorProps {
   form: UseFormReturn<ProductFormValues>;
-  categories: Category[];
+  categories: AdminCategory[];
 }
 
 export function CategorySelector({ form, categories }: CategorySelectorProps) {

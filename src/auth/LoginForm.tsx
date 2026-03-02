@@ -34,8 +34,9 @@ export function LoginForm() {
       setLoading(true);
       await authService.login(data.email, data.password);
     } catch (error) {
-      console.error(error);
-      const message = error instanceof Error ? error.message : "Failed to login. Please check your credentials.";
+      // console.error(error);
+      setLoading(false);
+      const message = authService.formatAuthError(error);
       setError("root", {
         message
       });

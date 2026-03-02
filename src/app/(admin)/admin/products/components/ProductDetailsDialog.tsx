@@ -8,7 +8,7 @@ import {
   DialogTitle,
 } from "@/shared/ui/dialog";
 import { Badge } from "@/shared/ui/badge";
-import { Product, productService } from "@/services/productService";
+import { AdminProduct, productAdminService } from "@/services/productService";
 import Image from "next/image";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
@@ -36,30 +36,36 @@ import {
 interface ProductDetailsDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  product: Product | null;
+  product: AdminProduct | null;
 }
 
 export function ProductDetailsDialog({ open, onOpenChange, product: initialProduct }: ProductDetailsDialogProps) {
-  const [product, setProduct] = useState<Product | null>(initialProduct);
-  const [loading, setLoading] = useState(false);
+  const [product, setProduct] = useState<AdminProduct | null>(initialProduct);
 
   useEffect(() => {
+    let active = true;
+
     if (open && initialProduct) {
-      setLoading(true);
-      productService.getAdminProductBySlug(initialProduct.slug)
+      productAdminService.getProductById(initialProduct.id)
         .then((fullProduct) => {
-          if (fullProduct) {
+          if (active && fullProduct) {
             setProduct(fullProduct);
           }
         })
-        .finally(() => setLoading(false));
+        .catch((err) => console.error(err))
+        .finally(() => {});
     }
+
+    return () => {
+      active = false;
+    };
   }, [open, initialProduct]);
 
   if (!product && !initialProduct) return null;
   
   // Use product state if available, otherwise initialProduct
   const displayProduct = product || initialProduct;
+  const loading = open && !!initialProduct && !product;
   if (!displayProduct) return null;
 
   const formatPrice = (price: number) => {
@@ -72,16 +78,19 @@ export function ProductDetailsDialog({ open, onOpenChange, product: initialProdu
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>Detalles del Producto</DialogTitle>
-          <DialogDescription>
-            Información completa del producto seleccionado.
-          </DialogDescription>
-        </DialogHeader>
+      <DialogContent className="sm:max-w-[700px] max-h-[90vh] p-0 overflow-hidden flex flex-col gap-0 border-none shadow-2xl">
+        <div className="p-6 pb-2">
+          <DialogHeader>
+            <DialogTitle>Detalles del Producto</DialogTitle>
+            <DialogDescription>
+              Información completa del producto seleccionado.
+            </DialogDescription>
+          </DialogHeader>
+        </div>
         
-        <div className="grid gap-6 py-4">
-          <div className="flex items-start gap-4">
+        <div className="overflow-y-auto p-6 pt-2 custom-scrollbar">
+          <div className="grid gap-6">
+            <div className="flex items-start gap-4">
             <div className="relative h-24 w-24 flex-shrink-0 rounded-lg border border-gray-200 dark:border-zinc-800 overflow-hidden">
               <Image
                 src={displayProduct.imageUrl || "https://placehold.co/200x200"}
@@ -233,7 +242,8 @@ export function ProductDetailsDialog({ open, onOpenChange, product: initialProdu
             </div>
           )}
         </div>
-      </DialogContent>
-    </Dialog>
-  );
+      </div>
+    </DialogContent>
+  </Dialog>
+);
 }
